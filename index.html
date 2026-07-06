@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Gabriel Owolabi | Frontend Web Developer portfolio featuring projects, skills, resume, and contact details."
+    />
+    <meta
+      name="keywords"
+      content="Gabriel Owolabi, frontend developer, portfolio, web developer, HTML, CSS, JavaScript, React, responsive design"
+    />
+    <meta
+      property="og:title"
+      content="Gabriel Owolabi | Frontend Web Developer"
+    />
+    <meta
+      property="og:description"
+      content="A modern frontend portfolio showcasing skills, projects, resume, and contact information."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="images/profile.png" />
+    <title>Gabriel Owolabi | Frontend Web Developer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="images/favicon.png" type="image/png" />
+  </head>
+  <body>
+    <!-- HEADER / NAVIGATION -->
+    <header class="site-header" id="header">
+      <div class="container nav-container">
+        <a href="#home" class="brand" aria-label="Portfolio logo">Portfolio</a>
+        <nav class="main-nav" id="navbar" aria-label="Primary navigation">
+          <ul class="nav-list">
+            <li><a href="#home" class="nav-link active">Home</a></li>
+            <li><a href="#about" class="nav-link">About</a></li>
+            <li><a href="#skills" class="nav-link">Skills</a></li>
+            <li><a href="#projects" class="nav-link">Projects</a></li>
+            <li><a href="#resume" class="nav-link">Resume</a></li>
+            <li><a href="#contact" class="nav-link">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="header-actions">
+          <button
+            id="theme-toggle"
+            class="icon-button"
+            aria-label="Toggle dark and light theme"
+          >
+            🌗
+          </button>
+          <button
+            id="nav-toggle"
+            class="nav-toggle"
+            aria-label="Toggle mobile menu"
+            aria-expanded="false"
+          >
+            <span class="hamburger"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-overlay"></div>
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Hello, I am</p>
+            <h1>Gabriel Owolabi</h1>
+            <p class="hero-subtitle">Frontend Web Developer</p>
+            <p class="hero-text">
+              I build responsive, polished web experiences with elegant
+              animations, accessible interfaces, and clean code.
+            </p>
+            <div class="hero-actions">
+              <a href="#projects" class="btn btn-primary">View Projects</a>
+              <a href="files/resume.pdf" class="btn btn-secondary" download
+                >Download Resume</a
+              >
+            </div>
+            <div class="typewriter">
+              <span id="typed-text" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="hero-image">
+            <img
+              src="images/profile.png"
+              alt="Portrait placeholder for Gabriel Owolabi"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT SECTION -->
+      <section class="section" id="about">
+        <div class="container section-header">
+          <span>About Me</span>
+          <h2>Crafting memorable digital experiences</h2>
+        </div>
+        <div class="container about-grid">
+          <div class="about-image-card reveal">
+            <img
+              src="images/profile.png"
+              alt="Professional portrait placeholder"
+              loading="lazy"
+            />
+          </div>
+          <div class="about-content reveal">
+            <p>
+              As a frontend developer, I combine modern design with thoughtful
+              interactions to help brands tell their story online. My work
+              emphasizes performance, accessibility, and polished visual
+              systems.
+            </p>
+            <div class="info-cards">
+              <article class="info-card">
+                <span class="card-icon">🎓</span>
+                <h3>Education</h3>
+                <p>
+                  Studied web technologies, design systems, and user-centered
+                  development.
+                </p>
+              </article>
+              <article class="info-card">
+                <span class="card-icon">💼</span>
+                <h3>Experience</h3>
+                <p>
+                  Built modern landing pages, dashboards, and interactive
+                  portfolio sites for clients and startups.
+                </p>
+              </article>
+              <article class="info-card">
+                <span class="card-icon">🚀</span>
+                <h3>Career Goals</h3>
+                <p>
+                  Deliver performant web apps with delightful animations, strong
+                  UX, and scalable frontend architecture.
+                </p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SKILLS SECTION -->
+      <section class="section" id="skills">
+        <div class="container section-header">
+          <span>Skills</span>
+          <h2>Technologies I use every day</h2>
+        </div>
+        <div class="container skills-grid">
+          <article class="skill-card reveal" data-progress="92">
+            <div class="skill-meta">
+              <span class="skill-icon">🌐</span>
+              <h3>HTML5</h3>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-progress"></div>
+            </div>
+            <span class="skill-percent">92%</span>
+          </article>
+          <article class="skill-card reveal" data-progress="90">
+            <div class="skill-meta">
+              <span class="skill-icon">🎨</span>
+              <h3>CSS3</h3>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-progress"></div>
+            </div>
+            <span class="skill-percent">90%</span>
+          </article>
+          <article class="skill-card reveal" data-progress="88">
+            <div class="skill-meta">
+              <span class="skill-icon">⚡</span>
+              <h3>JavaScript</h3>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-progress"></div>
+            </div>
+            <span class="skill-percent">88%</span>
+          </article>
+          <article class="skill-card reveal" data-progress="78">
+            <div class="skill-meta">
+              <span class="skill-icon">⚛️</span>
+              <h3>React</h3>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-progress"></div>
+            </div>
+            <span class="skill-percent">78%</span>
+          </article>
+          <article class="skill-card reveal" data-progress="84">
+            <div class="skill-meta">
+              <span class="skill-icon">🔧</span>
+              <h3>Git</h3>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-progress"></div>
+            </div>
+            <span class="skill-percent">84%</span>
+          </article>
+          <article class="skill-card reveal" data-progress="86">
+            <div class="skill-meta">
+              <span class="skill-icon">🐱</span>
+              <h3>GitHub</h3>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-progress"></div>
+            </div>
+            <span class="skill-percent">86%</span>
+          </article>
+          <article class="skill-card reveal" data-progress="94">
+            <div class="skill-meta">
+              <span class="skill-icon">📱</span>
+              <h3>Responsive Design</h3>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-progress"></div>
+            </div>
+            <span class="skill-percent">94%</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- PROJECTS SECTION -->
+      <section class="section" id="projects">
+        <div class="container section-header">
+          <span>Projects</span>
+          <h2>Recent work with modern interfaces</h2>
+        </div>
+        <div class="container projects-grid">
+          <article class="project-card reveal">
+            <img
+              src="images/project1.png"
+              alt="Project placeholder image"
+              loading="lazy"
+            />
+            <div class="project-copy">
+              <h3>Portfolio Website</h3>
+              <p>
+                A polished personal portfolio with interactive sections and
+                responsive layout.
+              </p>
+              <p class="project-tech">HTML · CSS · JavaScript</p>
+              <div class="project-actions">
+                <a href="#" class="btn btn-tertiary">Live Demo</a>
+                <a href="#" class="btn btn-outlined">GitHub</a>
+              </div>
+            </div>
+          </article>
+          <article class="project-card reveal">
+            <img
+              src="images/project2.png"
+              alt="Project placeholder image"
+              loading="lazy"
+            />
+            <div class="project-copy">
+              <h3>Dashboard Interface</h3>
+              <p>
+                A data-driven dashboard layout with charts, cards, and
+                mobile-friendly controls.
+              </p>
+              <p class="project-tech">React · CSS Grid · API</p>
+              <div class="project-actions">
+                <a href="#" class="btn btn-tertiary">Live Demo</a>
+                <a href="#" class="btn btn-outlined">GitHub</a>
+              </div>
+            </div>
+          </article>
+          <article class="project-card reveal">
+            <img
+              src="images/project1.png"
+              alt="Project placeholder image"
+              loading="lazy"
+            />
+            <div class="project-copy">
+              <h3>E-commerce Landing</h3>
+              <p>
+                A modern landing page with product highlights, testimonials, and
+                call-to-action design.
+              </p>
+              <p class="project-tech">HTML · CSS · JavaScript</p>
+              <div class="project-actions">
+                <a href="#" class="btn btn-tertiary">Live Demo</a>
+                <a href="#" class="btn btn-outlined">GitHub</a>
+              </div>
+            </div>
+          </article>
+          <article class="project-card reveal">
+            <img
+              src="images/project2.png"
+              alt="Project placeholder image"
+              loading="lazy"
+            />
+            <div class="project-copy">
+              <h3>Interactive Blog</h3>
+              <p>
+                An engaging blog layout built with clean typography and fluid
+                reading experiences.
+              </p>
+              <p class="project-tech">HTML · CSS · JavaScript</p>
+              <div class="project-actions">
+                <a href="#" class="btn btn-tertiary">Live Demo</a>
+                <a href="#" class="btn btn-outlined">GitHub</a>
+              </div>
+            </div>
+          </article>
+          <article class="project-card reveal">
+            <img
+              src="images/project1.png"
+              alt="Project placeholder image"
+              loading="lazy"
+            />
+            <div class="project-copy">
+              <h3>UI Component Kit</h3>
+              <p>
+                A reusable collection of cards, buttons, and form elements for
+                scalable apps.
+              </p>
+              <p class="project-tech">React · CSS Variables · Accessibility</p>
+              <div class="project-actions">
+                <a href="#" class="btn btn-tertiary">Live Demo</a>
+                <a href="#" class="btn btn-outlined">GitHub</a>
+              </div>
+            </div>
+          </article>
+          <article class="project-card reveal">
+            <img
+              src="images/project2.png"
+              alt="Project placeholder image"
+              loading="lazy"
+            />
+            <div class="project-copy">
+              <h3>Product Launch</h3>
+              <p>
+                A launch page with beautiful gradients, animated hero, and
+                conversion-focused design.
+              </p>
+              <p class="project-tech">HTML · CSS · JavaScript</p>
+              <div class="project-actions">
+                <a href="#" class="btn btn-tertiary">Live Demo</a>
+                <a href="#" class="btn btn-outlined">GitHub</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- RESUME SECTION -->
+      <section class="section resume-section" id="resume">
+        <div class="container resume-grid reveal">
+          <div class="resume-copy">
+            <span>Resume</span>
+            <h2>Download my latest credentials</h2>
+            <p>
+              Review my experience, education, and web development
+              accomplishments in a clean professional resume.
+            </p>
+            <a href="files/resume.pdf" class="btn btn-primary" download
+              >Download Resume</a
+            >
+          </div>
+          <div class="resume-preview">
+            <span class="resume-icon" aria-hidden="true">📄</span>
+            <p>Resume preview placeholder</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT SECTION -->
+      <section class="section" id="contact">
+        <div class="container section-header">
+          <span>Contact</span>
+          <h2>Let's build something together</h2>
+        </div>
+        <div class="container contact-grid reveal">
+          <div class="contact-intro">
+            <h3>Message me directly</h3>
+            <p>
+              Share your project idea, collaboration opportunity, or question
+              and I will respond promptly.
+            </p>
+            <ul class="contact-list">
+              <li>📧 example@email.com</li>
+              <li>📍 Remote / Global</li>
+            </ul>
+          </div>
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="form-row">
+              <label for="name">Full Name</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Your full name"
+                required
+              />
+              <span class="error-message" id="name-error"></span>
+            </div>
+            <div class="form-row">
+              <label for="email">Email</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="you@example.com"
+                required
+              />
+              <span class="error-message" id="email-error"></span>
+            </div>
+            <div class="form-row">
+              <label for="subject">Subject</label>
+              <input
+                type="text"
+                id="subject"
+                name="subject"
+                placeholder="Project subject"
+                required
+              />
+              <span class="error-message" id="subject-error"></span>
+            </div>
+            <div class="form-row">
+              <label for="message">Message</label>
+              <textarea
+                id="message"
+                name="message"
+                rows="5"
+                placeholder="Tell me more about your project"
+                required
+              ></textarea>
+              <span class="error-message" id="message-error"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Send Message</button>
+            <p class="form-status" id="form-status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <p>© 2026 Gabriel Owolabi. Designed with care for web excellence.</p>
+        </div>
+        <div class="footer-links">
+          <a href="#home">Home</a>
+          <a href="#projects">Projects</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div class="social-links">
+          <a href="#" aria-label="GitHub profile">GitHub</a>
+          <a href="#" aria-label="LinkedIn profile">LinkedIn</a>
+        </div>
+      </div>
+      <button id="back-to-top" class="back-to-top" aria-label="Back to top">
+        ↑
+      </button>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
