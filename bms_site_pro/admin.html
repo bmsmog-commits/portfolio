@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin — BMS</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Content Editor (Local)</h1>
+      <p>
+        Edit `data/content.json` in the browser and download the updated file to
+        re-upload.
+      </p>
+      <textarea
+        id="editor"
+        style="width: 100%; height: 60vh; font-family: monospace"
+      ></textarea>
+      <div style="margin-top: 12px">
+        <button id="download" class="btn btn-primary">Download JSON</button>
+      </div>
+
+      <section class="uploader" style="margin-top: 24px">
+        <h2>Upload Profile Images (Local)</h2>
+        <p>
+          Select one or more images and click <strong>Create ZIP</strong> to
+          download a ZIP you can extract into <code>assets/profile/</code>.
+        </p>
+        <input id="imageInput" type="file" accept="image/*" multiple />
+        <div
+          id="preview"
+          style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px"
+        ></div>
+        <div
+          style="
+            margin-top: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+          "
+        >
+          <label style="display: inline-flex; align-items: center; gap: 8px">
+            <input id="includeJson" type="checkbox" checked /> Include updated
+            <code>data/content.json</code> in ZIP
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 8px">
+            <input id="normalizeNames" type="checkbox" /> Normalize filenames
+            before zipping
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 8px">
+            <input id="forcePng" type="checkbox" /> Force .png output for all
+            files
+          </label>
+          <button id="downloadUpdatedJson" class="btn">
+            Download updated content.json
+          </button>
+          <label style="display: inline-flex; align-items: center; gap: 8px">
+            <span style="font-size: 13px; color: #444">Resize (px):</span>
+            <input
+              id="resizeWidth"
+              type="number"
+              min="1"
+              placeholder="width"
+              style="width: 80px; padding: 4px"
+            />
+            <input
+              id="resizeHeight"
+              type="number"
+              min="1"
+              placeholder="height"
+              style="width: 80px; padding: 4px"
+            />
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 8px">
+            <span style="font-size: 13px; color: #444">Max side (px):</span>
+            <input
+              id="maxSide"
+              type="number"
+              min="0"
+              placeholder="max"
+              style="width: 80px; padding: 4px"
+            />
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 8px">
+            <span style="font-size: 13px; color: #444">DPI (meta):</span>
+            <input
+              id="dpiInput"
+              type="number"
+              min="0"
+              placeholder="dpi"
+              style="width: 80px; padding: 4px"
+            />
+          </label>
+        </div>
+        <div style="margin-top: 8px">
+          <button id="createZip" class="btn">Create ZIP</button>
+        </div>
+        <p style="margin-top: 8px; color: #666; font-size: 13px">
+          Uses JSZip to build the ZIP client-side. Run `scripts/fetch_jszip.ps1`
+          to download a local copy to `scripts/jszip.min.js` and avoid the CDN.
+        </p>
+        <div
+          id="zipProgress"
+          style="display: none; margin-top: 10px; align-items: center; gap: 8px"
+        >
+          <div
+            id="spinner"
+            aria-hidden="true"
+            style="
+              width: 20px;
+              height: 20px;
+              border-radius: 50%;
+              border: 3px solid rgba(0, 0, 0, 0.08);
+              border-left-color: #111;
+              animation: spin 1s linear infinite;
+              display: none;
+            "
+          ></div>
+          <progress
+            id="progressBar"
+            value="0"
+            max="100"
+            style="width: 50%"
+          ></progress>
+          <span id="progressLabel" style="font-size: 13px; color: #444"
+            >Idle</span
+          >
+          <span
+            id="etaLabel"
+            style="font-size: 13px; color: #666; margin-left: 8px"
+          ></span>
+          <style>
+            @keyframes spin {
+              to {
+                transform: rotate(360deg);
+              }
+            }
+          </style>
+        </div>
+      </section>
+    </main>
+    <script src="scripts/jszip.min.js"></script>
+    <script>
+      // If local JSZip not present, dynamically load CDN as fallback
+      if (!window.JSZip) {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+        s.defer = true;
+        document.head.appendChild(s);
+      }
+    </script>
+    <script>
+      (async () => {
+        const res = await fetch("data/content.json");
+        const content = await res.text();
+        const editor = document.getElementById("editor");
+        editor.value = content;
+        document.getElementById("download").addEventListener("click", () => {
+          const blob = new Blob([editor.value], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "content.json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        });
+
+        // uploader logic with role mapping and optional updated content.json
+        const imageInput = document.getElementById("imageInput");
+        const preview = document.getElementById("preview");
+        const createZip = document.getElementById("createZip");
+        const includeJson = document.getElementById("includeJson");
+        const normalizeNames = document.getElementById("normalizeNames");
+        const forcePng = document.getElementById("forcePng");
+        const resizeWidth = document.getElementById("resizeWidth");
+        const resizeHeight = document.getElementById("resizeHeight");
+        const zipProgress = document.getElementById("zipProgress");
+        const progressBar = document.getElementById("progressBar");
+        const progressLabel = document.getElementById("progressLabel");
+        const downloadUpdatedJson = document.getElementById(
+          "downloadUpdatedJson",
+        );
+        // create worker if supported
+        const imageWorker =
+          typeof Worker !== "undefined"
+            ? new Worker("scripts/imageWorker.js")
+            : null;
+        const _workerPromises = new Map();
+        let _reqId = 1;
+        if (imageWorker) {
+          imageWorker.addEventListener("message", (ev) => {
+            const d = ev.data || {};
+            const id = d.id;
+            const p = _workerPromises.get(id);
+            if (!p) return;
+            if (d.error) p.reject(new Error(d.error));
+            else if (d.buffer) {
+              try {
+                const blob = new Blob([d.buffer], {
+                  type: d.mime || "image/png",
+                });
+                p.resolve(blob);
+              } catch (err) {
+                p.reject(err);
+              }
+            } else p.reject(new Error("No data from worker"));
+            _workerPromises.delete(id);
+          });
+        }
+
+        function convertUsingWorker(file, options) {
+          if (!imageWorker) return Promise.reject(new Error("No worker"));
+          return new Promise((resolve, reject) => {
+            const id = String(_reqId++);
+            _workerPromises.set(id, { resolve, reject });
+            try {
+              imageWorker.postMessage({ id, file, options });
+            } catch (err) {
+              _workerPromises.delete(id);
+              reject(err);
+            }
+          });
+        }
+
+        function guessRole(filename) {
+          const n = filename.toLowerCase();
+          if (n.includes("card") || n.includes("compliment"))
+            return "complimentaryCard";
+          if (n.includes("header") || n.includes("hero")) return "headerImage";
+          if (n.includes("profile") || n.includes("avatar"))
+            return "profilePhoto";
+          return "";
+        }
+
+        function renderPreview(files) {
+          preview.innerHTML = "";
+          Array.from(files).forEach((f) => {
+            const url = URL.createObjectURL(f);
+            const img = document.createElement("img");
+            img.src = url;
+            img.style.width = "96px";
+            img.style.height = "auto";
+            img.style.borderRadius = "6px";
+            img.alt = f.name;
+            const wrap = document.createElement("div");
+            wrap.style.textAlign = "center";
+            wrap.style.width = "120px";
+            wrap.style.padding = "6px";
+            wrap.style.border = "1px solid rgba(0,0,0,0.04)";
+            wrap.style.borderRadius = "8px";
+            const caption = document.createElement("div");
+            caption.textContent = f.name;
+            caption.style.fontSize = "11px";
+            caption.style.marginTop = "6px";
+            const select = document.createElement("select");
+            select.style.width = "100%";
+            const noneOpt = document.createElement("option");
+            noneOpt.value = "";
+            noneOpt.textContent = "— No assignment —";
+            select.appendChild(noneOpt);
+            const opt1 = document.createElement("option");
+            opt1.value = "complimentaryCard";
+            opt1.textContent = "Complimentary Card";
+            select.appendChild(opt1);
+            const opt2 = document.createElement("option");
+            opt2.value = "profilePhoto";
+            opt2.textContent = "Profile Photo";
+            select.appendChild(opt2);
+            const opt3 = document.createElement("option");
+            opt3.value = "headerImage";
+            opt3.textContent = "Header Image";
+            select.appendChild(opt3);
+            const guessed = guessRole(f.name);
+            if (guessed) select.value = guessed;
+            // update editor JSON when selection changes
+            select.addEventListener("change", () => applyMappingToEditor());
+            wrap.appendChild(img);
+            wrap.appendChild(caption);
+            wrap.appendChild(select);
+            // store filename on wrapper
+            wrap.dataset.filename = f.name;
+            preview.appendChild(wrap);
+          });
+          // initial apply
+          applyMappingToEditor();
+        }
+        imageInput.addEventListener("change", (e) => {
+          renderPreview(e.target.files);
+        });
+
+        function collectMapping() {
+          const map = {};
+          preview.querySelectorAll("div").forEach((wrap) => {
+            const sel = wrap.querySelector("select");
+            if (!sel) return;
+            const role = sel.value;
+            const filename = wrap.dataset.filename;
+            if (role && filename) map[role] = `assets/profile/${filename}`;
+          });
+          return map;
+        }
+
+        function buildFilenameMapping(useNormalize) {
+          const roleToBase = {
+            complimentaryCard: "complimentary-card",
+            profilePhoto: "profile-photo",
+            headerImage: "header-image",
+          };
+          const used = new Set();
+          const normalizedByOriginal = {}; // originalName -> targetName
+          const profilePaths = {}; // role -> assets/profile/targetName
+          preview.querySelectorAll("div").forEach((wrap) => {
+            const sel = wrap.querySelector("select");
+            if (!sel) return;
+            const role = sel.value;
+            const orig = wrap.dataset.filename;
+            if (!orig) return;
+            if (role) {
+              let target = orig;
+              if (useNormalize && roleToBase[role]) {
+                const dot = orig.lastIndexOf(".");
+                const ext = dot > -1 ? orig.slice(dot) : "";
+                let base = roleToBase[role];
+                let candidate = base + ext;
+                let i = 1;
+                while (used.has(candidate)) {
+                  candidate = `${base}-${i}${ext}`;
+                  i++;
+                }
+                target = candidate;
+              }
+              used.add(target);
+              normalizedByOriginal[orig] = target;
+              profilePaths[role] = `assets/profile/${target}`;
+            }
+          });
+          return { normalizedByOriginal, profilePaths };
+        }
+
+        // Convert any image file to a PNG Blob using an offscreen canvas
+        async function fileToPngBlob(file, options = {}) {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = (e) => reject(e);
+            reader.onload = () => {
+              const img = new Image();
+              img.onerror = () => reject(new Error("Image decode error"));
+              img.onload = () => {
+                try {
+                  const origW = img.naturalWidth || img.width || 512;
+                  const origH = img.naturalHeight || img.height || 512;
+                  let targetW = origW;
+                  let targetH = origH;
+                  if (options.width > 0 && options.height > 0) {
+                    targetW = options.width;
+                    targetH = options.height;
+                  } else if (options.width > 0) {
+                    targetW = options.width;
+                    targetH = Math.round((origH * options.width) / origW);
+                  } else if (options.height > 0) {
+                    targetH = options.height;
+                    targetW = Math.round((origW * options.height) / origH);
+                  }
+                  const canvas = document.createElement("canvas");
+                  canvas.width = targetW;
+                  canvas.height = targetH;
+                  const ctx = canvas.getContext("2d");
+                  ctx.clearRect(0, 0, canvas.width, canvas.height);
+                  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                  canvas.toBlob((b) => {
+                    if (b) resolve(b);
+                    else reject(new Error("Canvas toBlob failed"));
+                  }, "image/png");
+                } catch (err) {
+                  reject(err);
+                }
+              };
+              img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        function applyMappingToEditor() {
+          try {
+            const json = JSON.parse(
+              document.getElementById("editor").value || "{}",
+            );
+            json.profile = json.profile || {};
+            const map = collectMapping();
+            for (const k of [
+              "complimentaryCard",
+              "profilePhoto",
+              "headerImage",
+            ]) {
+              if (map[k]) json.profile[k] = map[k];
+            }
+            document.getElementById("editor").value = JSON.stringify(
+              json,
+              null,
+              2,
+            );
+          } catch (e) {
+            /* ignore parse errors */
+          }
+        }
+
+        createZip.addEventListener("click", async () => {
+          const files = imageInput.files;
+          if (!files || files.length === 0) {
+            alert("No files selected");
+            return;
+          }
+          if (!window.JSZip) {
+            alert(
+              "JSZip not loaded. Ensure internet connection or download images manually.",
+            );
+            return;
+          }
+          const zip = new JSZip();
+          const { normalizedByOriginal, profilePaths } = buildFilenameMapping(
+            normalizeNames.checked,
+          );
+          // adjust profile paths if forcing PNG output
+          const profilePathsAdjusted = Object.assign({}, profilePaths);
+          if (forcePng && forcePng.checked) {
+            for (const k of Object.keys(profilePathsAdjusted)) {
+              const p = profilePathsAdjusted[k];
+              const dot = p.lastIndexOf(".");
+              profilePathsAdjusted[k] =
+                (dot > -1 ? p.slice(0, dot) : p) + ".png";
+            }
+          }
+
+          // show progress
+          const total = files.length;
+          if (zipProgress) zipProgress.style.display = "flex";
+          const spinnerEl = document.getElementById("spinner");
+          if (spinnerEl) spinnerEl.style.display = "inline-block";
+          const startTime = performance.now();
+          function fmtMs(ms) {
+            if (ms < 1000) return `${ms}ms`;
+            return `${Math.round(ms / 1000)}s`;
+          }
+          for (let i = 0; i < total; i++) {
+            const f = files[i];
+            const targetBase = normalizedByOriginal[f.name] || f.name;
+            let target = targetBase;
+            if (forcePng && forcePng.checked) {
+              const dot = targetBase.lastIndexOf(".");
+              target =
+                (dot > -1 ? targetBase.slice(0, dot) : targetBase) + ".png";
+              try {
+                const w = parseInt(resizeWidth.value) || 0;
+                const h = parseInt(resizeHeight.value) || 0;
+                let pngBlob;
+                if (imageWorker) {
+                  pngBlob = await convertUsingWorker(f, {
+                    width: w,
+                    height: h,
+                    maxSide:
+                      parseInt(document.getElementById("maxSide")?.value) || 0,
+                  });
+                } else {
+                  pngBlob = await fileToPngBlob(f, { width: w, height: h });
+                }
+                zip.file(`assets/profile/${target}`, pngBlob);
+              } catch (e) {
+                const arrayBuffer = await f.arrayBuffer();
+                zip.file(`assets/profile/${target}`, arrayBuffer);
+              }
+            } else {
+              const arrayBuffer = await f.arrayBuffer();
+              zip.file(`assets/profile/${target}`, arrayBuffer);
+            }
+            // update progress and ETA
+            if (progressBar) {
+              const percent = Math.round(((i + 1) / total) * 100);
+              progressBar.value = percent;
+            }
+            if (progressLabel) progressLabel.textContent = `${i + 1}/${total}`;
+            if (progressBar && progressLabel) {
+              const elapsed = performance.now() - startTime;
+              const avg = elapsed / (i + 1);
+              const remain = total - (i + 1);
+              const etaMs = Math.round(avg * remain);
+              const etaLabel = document.getElementById("etaLabel");
+              if (etaLabel) etaLabel.textContent = `ETA ${fmtMs(etaMs)}`;
+            }
+          }
+          if (progressLabel) progressLabel.textContent = "Packaging ZIP...";
+          // include updated data/content.json if requested
+          if (includeJson.checked) {
+            try {
+              const current = JSON.parse(
+                document.getElementById("editor").value || "{}",
+              );
+              current.profile = current.profile || {};
+              // apply profilePaths mapping (adjusted for PNG forcing)
+              for (const k of Object.keys(profilePathsAdjusted))
+                current.profile[k] = profilePathsAdjusted[k];
+              const dpiVal =
+                parseInt(document.getElementById("dpiInput")?.value) || 0;
+              if (dpiVal > 0) current.profile.imageDPI = dpiVal;
+              const maxSideVal =
+                parseInt(document.getElementById("maxSide")?.value) || 0;
+              if (maxSideVal > 0) current.profile.imageMaxSide = maxSideVal;
+              zip.file("data/content.json", JSON.stringify(current, null, 2));
+            } catch (e) {
+              alert("Failed to add updated content.json: " + e.message);
+            }
+          }
+          if (progressLabel) progressLabel.textContent = "Finalizing ZIP...";
+          const blob = await zip.generateAsync({ type: "blob" });
+          if (progressBar) progressBar.value = 100;
+          if (progressLabel) progressLabel.textContent = "Done";
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "profile-images.zip";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          // hide progress after a short delay
+          setTimeout(() => {
+            if (zipProgress) zipProgress.style.display = "none";
+            const spinnerEl = document.getElementById("spinner");
+            if (spinnerEl) spinnerEl.style.display = "none";
+            if (progressLabel) progressLabel.textContent = "Idle";
+            if (progressBar) progressBar.value = 0;
+            const etaLabel = document.getElementById("etaLabel");
+            if (etaLabel) etaLabel.textContent = "";
+          }, 900);
+        });
+
+        downloadUpdatedJson.addEventListener("click", () => {
+          try {
+            const { profilePaths } = buildFilenameMapping(
+              normalizeNames.checked,
+            );
+            const profilePathsAdjusted = Object.assign({}, profilePaths);
+            if (forcePng && forcePng.checked) {
+              for (const k of Object.keys(profilePathsAdjusted)) {
+                const p = profilePathsAdjusted[k];
+                const dot = p.lastIndexOf(".");
+                profilePathsAdjusted[k] =
+                  (dot > -1 ? p.slice(0, dot) : p) + ".png";
+              }
+            }
+            const current = JSON.parse(
+              document.getElementById("editor").value || "{}",
+            );
+            current.profile = current.profile || {};
+            for (const k of Object.keys(profilePathsAdjusted))
+              current.profile[k] = profilePathsAdjusted[k];
+            const dpiVal =
+              parseInt(document.getElementById("dpiInput")?.value) || 0;
+            if (dpiVal > 0) current.profile.imageDPI = dpiVal;
+            const maxSideVal =
+              parseInt(document.getElementById("maxSide")?.value) || 0;
+            if (maxSideVal > 0) current.profile.imageMaxSide = maxSideVal;
+            const blob = new Blob([JSON.stringify(current, null, 2)], {
+              type: "application/json",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "content.json";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+          } catch (e) {
+            alert("Failed to build updated JSON: " + e.message);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "title":"Project 01",
+  "category":"Web Development",
+  "description":"Placeholder project entry. Replace with real project details in this JSON file.",
+  "problem":"Describe the problem here.",
+  "solution":"Describe the solution here.",
+  "result":"Describe outcomes here.",
+  "tools":["HTML","CSS","JS"],
+  "image":"cover.svg",
+  "gallery":[],
+  "liveUrl":"",
+  "githubUrl":""
+}

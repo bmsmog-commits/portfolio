@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Update sitemap URL when deployed
+Sitemap: https://your-production-domain.example/sitemap.xml

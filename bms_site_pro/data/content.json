@@ -1,0 +1,33 @@
+{
+  "site":{
+    "name":"Beyond Microsoft (BMS)",
+    "owner":"Gabriel Owolabi",
+    "title":"Creative Technologist"
+  },
+  "services":[
+    {"title":"Copywriting & Strategic Communication","description":"Persuasive copy designed to communicate clearly, connect with audiences and move people toward action."},
+    {"title":"AI Automation","description":"Design and build intelligent workflows that reduce repetitive work and connect tools."},
+    {"title":"Web Development","description":"Responsive websites and web applications designed around usability and performance."},
+    {"title":"Software Development","description":"Practical software solutions built to solve real-world problems."},
+    {"title":"Brand & Graphic Design","description":"Visual identities and marketing materials that communicate clearly."},
+    {"title":"Digital Solutions","description":"Transforming ideas into practical technology-driven solutions."}
+  ],
+  "expertise":{
+    "Creative":["Copywriting","Brand Design","Graphic Design","Visual Communication"],
+    "Technology":["Web Development","Software Development","Node.js","Express","MongoDB"],
+    "AI & Automation":["Workflow Automation","n8n","AI-powered solutions"],
+    "Digital":["Responsive Design","Technology Strategy","Problem Solving"]
+  },
+  "portfolio":[
+    {"slug":"project-01","title":"Project 01","category":"Web Development","description":"Placeholder project — replace with real project metadata.","cover":"assets/portfolio/project-01/cover.svg","tools":["HTML","CSS","JS"],"liveUrl":"","githubUrl":""}
+  ],
+  "profile":{
+    "complimentaryCard":"assets/profile/complimentary-card.svg",
+    "profilePhoto":"assets/profile/gabriel-profile.svg",
+    "headerImage":"assets/profile/header-image.svg"
+  },
+  "certificates":[],
+  "insights":[],
+  "testimonials":[],
+  "timeline":[]
+}

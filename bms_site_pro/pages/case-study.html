@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Case Study Template — BMS</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <main id="main" class="container">
+      <a href="../index.html">← Back</a>
+      <article class="case-study">
+        <h1 id="title">Project Title</h1>
+        <p id="category" class="muted">Category</p>
+        <div class="case-grid">
+          <div class="media">
+            <img
+              id="cover"
+              src="../assets/portfolio/project-01/cover.svg"
+              alt="cover"
+            />
+          </div>
+          <div class="meta">
+            <h3>Problem</h3>
+            <p id="problem">Describe the problem</p>
+            <h3>Solution</h3>
+            <p id="solution">Describe the solution</p>
+            <h3>Result</h3>
+            <p id="result">Describe the result</p>
+          </div>
+        </div>
+      </article>
+    </main>
+    <script>
+      // loads project from query ?slug=project-01
+      (async () => {
+        const params = new URLSearchParams(location.search);
+        const slug = params.get("slug") || "project-01";
+        try {
+          const res = await fetch(
+            `../assets/portfolio/${slug}/project-info.json`,
+          );
+          const data = await res.json();
+          document.getElementById("title").textContent =
+            data.title || "Project";
+          document.getElementById("category").textContent = data.category || "";
+          const cover = document.getElementById("cover");
+          cover.src = `../assets/portfolio/${slug}/${data.image || "cover.svg"}`;
+          cover.alt = data.title || "Project cover";
+          document.getElementById("problem").textContent = data.problem || "";
+          document.getElementById("solution").textContent = data.solution || "";
+          document.getElementById("result").textContent = data.result || "";
+        } catch (e) {
+          console.error(e);
+        }
+      })();
+    </script>
+  </body>
+</html>
